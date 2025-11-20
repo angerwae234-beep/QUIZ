@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Pengetahuan Umum SD</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        /* ===== STATS BAR ===== */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        /* ===== SCREENS ===== */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== MENU SCREEN ===== */
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .level-selection {
+            margin-top: 30px;
+        }
+
+        .level-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-level {
+            padding: 10px 30px;
+            font-size: 1rem;
+        }
+
+        /* ===== QUIZ SCREEN ===== */
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .difficulty-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .difficulty-easy {
+            background: #43e97b;
+            color: white;
+        }
+
+        .difficulty-medium {
+            background: #ffa502;
+            color: white;
+        }
+
+        .difficulty-hard {
+            background: #ff6348;
+            color: white;
+        }
+
+        /* ===== TIMER ===== */
+        .timer-container {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+            transition: width 0.1s linear;
+            border-radius: 15px;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        /* ===== QUESTION ===== */
+        .question-box {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* ===== OPTIONS ===== */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            border: 3px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(10px);
+        }
+
+        .option-letter {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.correct {
+            border-color: #43e97b;
+            background: #e8f8f0;
+            animation: correctPulse 0.5s;
+        }
+
+        .option.correct .option-letter {
+            background: #43e97b;
+        }
+
+        .option.wrong {
+            border-color: #ff6348;
+            background: #ffe8e6;
+            animation: wrongShake 0.5s;
+        }
+
+        .option.wrong .option-letter {
+            background: #ff6348;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ===== FEEDBACK ===== */
+        .feedback {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            animation: slideDown 0.5s;
+        }
+
+        .feedback.active {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #e8f8f0;
+            border-left: 5px solid #43e97b;
+        }
+
+        .feedback.wrong {
+            background: #ffe8e6;
+            border-left: 5px solid #ff6348;
+        }
+
+        .feedback-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feedback-explanation {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESULTS SCREEN ===== */
+        .results-box {
+            text-align: center;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .result-stat-label {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .result-message {
+            font-size: 1.5rem;
+            color: #333;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        /* ===== RULES SCREEN ===== */
+        .rules-content {
+            text-align: left;
+        }
+
+        .rules-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .rules-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rules-content li {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            font-size: 1.1rem;
+        }
+
+        .rules-content li:before {
+            content: "✓ ";
+            color: #43e97b;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* ===== HISTORY SCREEN ===== */
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .history-date {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .history-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+
+            .option {
+                padding: 15px;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+
+            .stats-bar {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* ===== LOADING ANIMATION ===== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ===== MENU SCREEN ===== -->
+        <div id="menuScreen" class="screen active">
+            <div class="header">
+                <h1>🎓 Kuis Pintar SD 🎓</h1>
+                <p>Game Kuis Pengetahuan Umum untuk Siswa Sekolah Dasar</p>
+            </div>
+
+            <div class="level-selection">
+                <h2 style="text-align: center; margin-bottom: 20px;">Pilih Tingkat Kesulitan:</h2>
+                <div class="level-buttons">
+                    <button class="btn btn-level btn-success" onclick="startQuiz('mudah')">😊 Mudah</button>
+                    <button class="btn btn-level btn-secondary" onclick="startQuiz('sedang')">🤔 Sedang</button>
+                    <button class="btn btn-level btn-danger" onclick="startQuiz('sulit')">🔥 Sulit</button>
+                    <button class="btn btn-level" onclick="startQuiz('semua')">🌟 Semua Level</button>
+                </div>
+            </div>
+
+            <div class="menu-buttons">
+                <button class="btn btn-secondary" onclick="showScreen('rulesScreen')">📖 Aturan Main</button>
+                <button class="btn btn-secondary" onclick="showScreen('historyScreen')">📊 Riwayat Skor</button>
+            </div>
+        </div>
+
+        <!-- ===== QUIZ SCREEN ===== -->
+        <div id="quizScreen" class="screen">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-label">Soal</div>
+                    <div class="stat-value" id="currentQuestion">1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Skor</div>
+                    <div class="stat-value" id="currentScore">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Benar</div>
+                    <div class="stat-value" id="correctCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Salah</div>
+                    <div class="stat-value" id="wrongCount">0</div>
+                </div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timerFill"></div>
+                    <div class="timer-text" id="timerText">20</div>
+                </div>
+            </div>
+
+            <div class="question-header">
+                <div class="question-number" id="questionNumber">Pertanyaan 1 dari 10</div>
+                <div class="difficulty-badge" id="difficultyBadge">Mudah</div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="questionText"></div>
+            </div>
+
+            <div class="options" id="optionsContainer"></div>
+
+            <div class="feedback" id="feedbackBox">
+                <div class="feedback-title" id="feedbackTitle"></div>
+                <div class="feedback-explanation" id="feedbackExplanation"></div>
+            </div>
+        </div>
+
+        <!-- ===== RESULTS SCREEN ===== -->
+        <div id="resultsScreen" class="screen">
+            <div class="results-box">
+                <h1>🎉 Kuis Selesai! 🎉</h1>
+                <div class="results-score" id="finalScore">0</div>
+                <div class="result-message" id="resultMessage"></div>
+
+                <div class="results-stats">
+                    <div class="result-stat">
+                        <div class="result-stat-value" id="finalCorrect">0</div>
+                        <div class="result-stat-label">Jawaban Benar</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-value" id="finalWrong">0</div>
+                        <div class="result-stat-label">Jawaban Salah</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-value" id="finalPercentage">0%</div>
+                        <div class="result-stat-label">Akurasi</div>
+                    </div>
+                </div>
+
+                <div class="menu-buttons">
+                    <button class="btn btn-success" onclick="restartQuiz()">🔄 Main Lagi</button>
+                    <button class="btn btn-secondary" onclick="saveResult()">💾 Simpan Hasil</button>
+                    <button class="btn" onclick="showScreen('menuScreen')">🏠 Menu Utama</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== RULES SCREEN ===== -->
+        <div id="rulesScreen" class="screen">
+            <div class="rules-content">
+                <h2>📖 Aturan Permainan</h2>
+                <ul>
+                    <li>Setiap pertanyaan memiliki 4 pilihan jawaban</li>
+                    <li>Kamu punya waktu 20 detik untuk menjawab setiap soal</li>
+                    <li>Skor: Mudah = 10 poin, Sedang = 20 poin, Sulit = 30 poin</li>
+                    <li>Bonus: Setiap detik tersisa = 1 poin tambahan</li>
+                    <li>Total ada 10 soal dalam satu ronde</li>
+                    <li>Gunakan mouse/touchscreen atau keyboard (1-4 untuk pilih, Enter untuk konfirmasi)</li>
+                    <li>Hasil kuis akan disimpan otomatis di browser kamu</li>
+                    <li>Setelah menjawab, akan muncul penjelasan singkat</li>
+                    <li>Jawab dengan cepat dan tepat untuk skor maksimal!</li>
+                </ul>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn" onclick="showScreen('menuScreen')">🏠 Kembali ke Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== HISTORY SCREEN ===== -->
+        <div id="historyScreen" class="screen">
+            <div class="header">
+                <h2>📊 Riwayat Skor Kamu</h2>
+            </div>
+            <div class="history-list" id="historyList"></div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-danger" onclick="clearHistory()">🗑️ Hapus Riwayat</button>
+                <button class="btn" onclick="showScreen('menuScreen')">🏠 Kembali ke Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA SOAL =====
+        // Untuk menambah soal: tambahkan object baru ke array dengan format:
+        // { soal: "teks soal", pilihan: ["A", "B", "C", "D"], jawaban: index (0-3), tingkat: "mudah/sedang/sulit", penjelasan: "penjelasan" }
+        
+        const bankSoal = [
+            // SOAL MUDAH (10 soal)
+            {
+                soal: "Apa ibukota Indonesia?",
+                pilihan: ["Jakarta", "Bandung", "Surabaya", "Medan"],
+                jawaban: 0,
+                tingkat: "mudah",
+                penjelasan: "Jakarta adalah ibu kota Negara Indonesia sejak tahun 1945."
+            },
+            {
+                soal: "Berapa hasil dari 5 + 3?",
+                pilihan: ["6", "7", "8", "9"],
+                jawaban: 2,
+                tingkat: "mudah",
+                penjelasan: "5 + 3 = 8. Penjumlahan sederhana."
+            },
+            {
+                soal: "Hewan yang memiliki bulu dan mengeong adalah?",
+                pilihan: ["Anjing", "Kucing", "Burung", "Kelinci"],
+                jawaban: 1,
+                tingkat: "mudah",
+                penjelasan: "Kucing adalah hewan yang mengeong dan memiliki bulu halus."
+            },
+            {
+                soal: "Warna bendera Indonesia adalah?",
+                pilihan: ["Merah Putih", "Biru Putih", "Hijau Kuning", "Merah Biru"],
+                jawaban: 0,
+                tingkat: "mudah",
+                penjelasan: "Bendera Indonesia berwarna Merah di atas dan Putih di bawah."
+            },
+            {
+                soal: "Berapa jumlah hari dalam satu minggu?",
+                pilihan: ["5 hari", "6 hari", "7 hari", "8 hari"],
+                jawaban: 2,
+                tingkat: "mudah",
+                penjelasan: "Satu minggu terdiri dari 7 hari, dari Senin sampai Minggu."
+            },
+            {
+                soal: "Planet tempat kita tinggal bernama?",
+                pilihan: ["Mars", "Venus", "Bumi", "Jupiter"],
+                jawaban: 2,
+                tingkat: "mudah",
+                penjelasan: "Kita tinggal di planet Bumi, satu-satunya planet yang dihuni makhluk hidup."
+            },
+            {
+                soal: "Hewan terbesar di darat adalah?",
+                pilihan: ["Jerapah", "Gajah", "Badak", "Kuda Nil"],
+                jawaban: 1,
+                tingkat: "mudah",
+                penjelasan: "Gajah adalah hewan darat terbesar dengan berat bisa mencapai 6 ton."
+            },
+            {
+                soal: "Berapa hasil dari 10 - 4?",
+                pilihan: ["5", "6", "7", "8"],
+                jawaban: 1,
+                tingkat: "mudah",
+                penjelasan: "10 - 4 = 6. Pengurangan sederhana."
+            },
+            {
+                soal: "Alat yang digunakan untuk menulis adalah?",
+                pilihan: ["Penghapus", "Pensil", "Gunting", "Penggaris"],
+                jawaban: 1,
+                tingkat: "mudah",
+                penjelasan: "Pensil adalah alat yang digunakan untuk menulis atau menggambar."
+            },
+            {
+                soal: "Hari kemerdekaan Indonesia jatuh pada tanggal?",
+                pilihan: ["17 Agustus", "1 Juni", "10 November", "2 Mei"],
+                jawaban: 0,
+                tingkat: "mudah",
+                penjelasan: "Indonesia merdeka pada tanggal 17 Agustus 1945."
+            },
+
+            // SOAL SEDANG (10 soal)
+            {
+                soal: "Berapa hasil dari 7 × 8?",
+                pilihan: ["54", "56", "64", "72"],
+                jawaban: 1,
+                tingkat: "sedang",
+                penjelasan: "7 × 8 = 56. Perkalian dasar matematika."
+            },
+            {
+                soal: "Apa ibukota provinsi Jawa Barat?",
+                pilihan: ["Bandung", "Bogor", "Cirebon", "Bekasi"],
+                jawaban: 0,
+                tingkat: "sedang",
+                penjelasan: "Bandung adalah ibu kota provinsi Jawa Barat."
+            },
+            {
+                soal: "Proses tumbuhan membuat makanan dengan bantuan cahaya matahari disebut?",
+                pilihan: ["Respirasi", "Fotosintesis", "Evaporasi", "Kondensasi"],
+                jawaban: 1,
+                tingkat: "sedang",
+                penjelasan: "Fotosintesis adalah proses tumbuhan membuat makanan menggunakan cahaya matahari, air, dan CO2."
+            },
+            {
+                soal: "Pulau terbesar di Indonesia adalah?",
+                pilihan: ["Jawa", "Sumatra", "Kalimantan", "Papua"],
+                jawaban: 3,
+                tingkat: "sedang",
+                penjelasan: "Papua adalah pulau terbesar di Indonesia dengan luas sekitar 785.753 km²."
+            },
+            {
+                soal: "Berapa jumlah provinsi di Indonesia saat ini?",
+                pilihan: ["33", "34", "35", "38"],
+                jawaban: 3,
+                tingkat: "sedang",
+                penjelasan: "Saat ini Indonesia memiliki 38 provinsi."
+            },
+            {
+                soal: "Hewan yang bisa hidup di darat dan air disebut?",
+                pilihan: ["Mamalia", "Reptil", "Amfibi", "Ikan"],
+                jawaban: 2,
+                tingkat: "sedang",
+                penjelasan: "Amfibi seperti katak dapat hidup di darat dan air."
+            },
+            {
+                soal: "Organ tubuh yang berfungsi memompa darah adalah?",
+                pilihan: ["Paru-paru", "Jantung", "Hati", "Ginjal"],
+                jawaban: 1,
+                tingkat: "sedang",
+                penjelasan: "Jantung berfungsi memompa darah ke seluruh tubuh."
+            },
+            {
+                soal: "Sumber energi terbesar di bumi berasal dari?",
+                pilihan: ["Angin", "Air", "Matahari", "Api"],
+                jawaban: 2,
+                tingkat: "sedang",
+                penjelasan: "Matahari adalah sumber energi terbesar untuk kehidupan di bumi."
+            },
+            {
+                soal: "Berapa hasil dari 100 ÷ 5?",
+                pilihan: ["15", "20", "25", "30"],
+                jawaban: 1,
+                tingkat: "sedang",
+                penjelasan: "100 ÷ 5 = 20. Pembagian sederhana."
+            },
+            {
+                soal: "Presiden pertama Indonesia adalah?",
+                pilihan: ["Soekarno", "Soeharto", "B.J. Habibie", "Megawati"],
+                jawaban: 0,
+                tingkat: "sedang",
+                penjelasan: "Ir. Soekarno adalah presiden pertama Republik Indonesia."
+            },
+
+            // SOAL SULIT (10 soal)
+            {
+                soal: "Berapa hasil dari 15 × 12?",
+                pilihan: ["150", "160", "170", "180"],
+                jawaban: 3,
+                tingkat: "sulit",
+                penjelasan: "15 × 12 = 180. Perkalian dua digit."
+            },
+            {
+                soal: "Candi terbesar di Indonesia adalah?",
+                pilihan: ["Candi Prambanan", "Candi Borobudur", "Candi Mendut", "Candi Sewu"],
+                jawaban: 1,
+                tingkat: "sulit",
+                penjelasan: "Candi Borobudur di Jawa Tengah adalah candi Buddha terbesar di dunia."
+            },
+            {
+                soal: "Gas yang diperlukan tumbuhan untuk fotosintesis adalah?",
+                pilihan: ["Oksigen", "Nitrogen", "Karbon Dioksida", "Hidrogen"],
+                jawaban: 2,
+                tingkat: "sulit",
+                penjelasan: "Tumbuhan memerlukan karbon dioksida (CO2) untuk fotosintesis."
+            },
+            {
+                soal: "Pahlawan nasional yang dijuluki 'Bapak Pendidikan Indonesia' adalah?",
+                pilihan: ["Ki Hajar Dewantara", "R.A. Kartini", "Mohammad Hatta", "Tan Malaka"],
+                jawaban: 0,
+                tingkat: "sulit",
+                penjelasan: "Ki Hajar Dewantara adalah bapak pendidikan Indonesia dan pendiri Taman Siswa."
+            },
+            {
+                soal: "Berapa hasil dari 144 ÷ 12?",
+                pilihan: ["10", "11", "12", "13"],
+                jawaban: 2,
+                tingkat: "sulit",
+                penjelasan: "144 ÷ 12 = 12. Pembagian dengan hasil dua digit."
+            },
+            {
+                soal: "Gunung tertinggi di Indonesia adalah?",
+                pilihan: ["Gunung Semeru", "Gunung Rinjani", "Puncak Jaya", "Gunung Kerinci"],
+                jawaban: 2,
+                tingkat: "sulit",
+                penjelasan: "Puncak Jaya (Carstensz Pyramid) di Papua adalah gunung tertinggi di Indonesia dengan ketinggian 4.884 mdpl."
+            },
+            {
+                soal: "Proses perubahan wujud dari cair ke gas disebut?",
+                pilihan: ["Mencair", "Membeku", "Menguap", "Mengembun"],
+                jawaban: 2,
+                tingkat: "sulit",
+                penjelasan: "Menguap (evaporasi) adalah proses perubahan wujud dari cair menjadi gas."
+            },
+            {
+                soal: "Lagu 'Indonesia Raya' diciptakan oleh?",
+                pilihan: ["W.R. Supratman", "Ismail Marzuki", "C. Simanjuntak", "Ibu Sud"],
+                jawaban: 0,
+                tingkat: "sulit",
+                penjelasan: "Wage Rudolf Supratman menciptakan lagu Indonesia Raya pada tahun 1924."
+            },
+            {
+                soal: "Sistem pencernaan manusia dimulai dari?",
+                pilihan: ["Lambung", "Mulut", "Usus", "Kerongkongan"],
+                jawaban: 1,
+                tingkat: "sulit",
+                penjelasan: "Sistem pencernaan dimulai dari mulut, tempat makanan dikunyah dan dicampur dengan air liur."
+            },
+            {
+                soal: "Berapa hasil dari 25 × 25?",
+                pilihan: ["525", "575", "625", "675"],
+                jawaban: 2,
+                tingkat: "sulit",
+                penjelasan: "25 × 25 = 625. Kuadrat dari 25."
+            },
+
+            // SOAL TAMBAHAN (10 soal campuran)
+            {
+                soal: "Apa nama mata uang Indonesia?",
+                pilihan: ["Ringgit", "Rupiah", "Baht", "Peso"],
+                jawaban: 1,
+                tingkat: "mudah",
+                penjelasan: "Rupiah adalah mata uang resmi Indonesia."
+            },
+            {
+                soal: "Hewan yang dikenal sebagai 'Raja Hutan' adalah?",
+                pilihan: ["Harimau", "Singa", "Macan Tutul", "Serigala"],
+                jawaban: 1,
+                tingkat: "mudah",
+                penjelasan: "Singa dijuluki sebagai 'Raja Hutan' karena kekuatan dan keberaniannya."
+            },
+            {
+                soal: "Berapa jumlah pemain sepak bola dalam satu tim?",
+                pilihan: ["9 orang", "10 orang", "11 orang", "12 orang"],
+                jawaban: 2,
+                tingkat: "sedang",
+                penjelasan: "Satu tim sepak bola terdiri dari 11 pemain termasuk penjaga gawang."
+            },
+            {
+                soal: "Alat musik tradisional dari Jawa Barat adalah?",
+                pilihan: ["Angklung", "Gamelan", "Sasando", "Kolintang"],
+                jawaban: 0,
+                tingkat: "sedang",
+                penjelasan: "Angklung adalah alat musik tradisional dari Jawa Barat yang terbuat dari bambu."
+            },
+            {
+                soal: "Negara yang berbatasan langsung dengan Indonesia di Pulau Kalimantan adalah?",
+                pilihan: ["Thailand", "Malaysia", "Filipina", "Vietnam"],
+                jawaban: 1,
+                tingkat: "sedang",
+                penjelasan: "Malaysia berbatasan langsung dengan Indonesia di Pulau Kalimantan."
+            },
+            {
+                soal: "Lapisan atmosfer yang paling dekat dengan bumi adalah?",
+                pilihan: ["Stratosfer", "Troposfer", "Mesosfer", "Termosfer"],
+                jawaban: 1,
+                tingkat: "sulit",
+                penjelasan: "Troposfer adalah lapisan atmosfer paling bawah, tempat terjadinya cuaca."
+            },
+            {
+                soal: "Tari Kecak berasal dari daerah?",
+                pilihan: ["Jawa", "Bali", "Sumatra", "Sulawesi"],
+                jawaban: 1,
+                tingkat: "sedang",
+                penjelasan: "Tari Kecak adalah tarian tradisional dari Bali yang dipentaskan oleh puluhan pria."
+            },
+            {
+                soal: "Hewan yang melahirkan dan menyusui anaknya disebut?",
+                pilihan: ["Reptil", "Amfibi", "Mamalia", "Aves"],
+                jawaban: 2,
+                tingkat: "sedang",
+                penjelasan: "Mamalia adalah hewan yang melahirkan dan menyusui anaknya."
+            },
+            {
+                soal: "Siapa nama wakil presiden pertama Indonesia?",
+                pilihan: ["Mohammad Hatta", "Sutan Sjahrir", "Adam Malik", "Try Sutrisno"],
+                jawaban: 0,
+                tingkat: "sedang",
+                penjelasan: "Mohammad Hatta adalah wakil presiden pertama Indonesia, bersama Ir. Soekarno."
+            },
+            {
+                soal: "Pelangi terbentuk karena adanya proses?",
+                pilihan: ["Pembiasan cahaya", "Pemantulan cahaya", "Penyerapan cahaya", "Pembelokan cahaya"],
+                jawaban: 0,
+                tingkat: "sulit",
+                penjelasan: "Pelangi terbentuk karena pembiasan (refraksi) cahaya matahari oleh tetesan air hujan."
+            }
+        ];
+
+        // ===== GAME STATE =====
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let selectedLevel = 'semua';
+        let questionsForQuiz = [];
+        let timerInterval;
+        let timeLeft = 20;
+        let canAnswer = true;
+        const QUESTIONS_PER_ROUND = 10;
+        const TIME_PER_QUESTION = 20;
+
+        // ===== UTILITY FUNCTIONS =====
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'historyScreen') {
+                loadHistory();
+            }
+        }
+
+        // ===== QUIZ FUNCTIONS =====
+        function startQuiz(level) {
+            selectedLevel = level;
+            
+            // Filter soal berdasarkan level
+            let filteredQuestions = level === 'semua' ? 
+                [...bankSoal] : 
+                bankSoal.filter(q => q.tingkat === level);
+            
+            // Acak dan ambil 10 soal
+            questionsForQuiz = shuffleArray(filteredQuestions).slice(0, QUESTIONS_PER_ROUND);
+            
+            // Reset game state
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            
+            showScreen('quizScreen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= questionsForQuiz.length) {
+                showResults();
+                return;
+            }
+
+            canAnswer = true;
+            const question = questionsForQuiz[currentQuestionIndex];
+            
+            // Update stats
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            
+            // Update question info
+            document.getElementById('questionNumber').textContent = 
+                `Pertanyaan ${currentQuestionIndex + 1} dari ${questionsForQuiz.length}`;
+            
+            // Update difficulty badge
+            const badge = document.getElementById('difficultyBadge');
+            badge.textContent = question.tingkat.charAt(0).toUpperCase() + question.tingkat.slice(1);
+            badge.className = 'difficulty-badge difficulty-' + question.tingkat.replace('mudah', 'easy').replace('sedang', 'medium').replace('sulit', 'hard');
+            
+            // Display question
+            document.getElementById('questionText').textContent = question.soal;
+            
+            // Shuffle options
+            const optionsWithIndex = question.pilihan.map((option, index) => ({
+                text: option,
+                isCorrect: index === question.jawaban
+            }));
+            const shuffledOptions = shuffleArray(optionsWithIndex);
+            
+            // Display options
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            
+            shuffledOptions.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${letters[index]}</div>
+                    <div class="option-text">${option.text}</div>
+                `;
+                optionDiv.dataset.correct = option.isCorrect;
+                optionDiv.onclick = () => selectOption(optionDiv);
+                container.appendChild(optionDiv);
+            });
+            
+            // Hide feedback
+            document.getElementById('feedbackBox').classList.remove('active');
+            
+            // Start timer
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = TIME_PER_QUESTION;
+            updateTimerDisplay();
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const percentage = (timeLeft / TIME_PER_QUESTION) * 100;
+            document.getElementById('timerFill').style.width = percentage + '%';
+            document.getElementById('timerText').textContent = timeLeft;
+            
+            // Change color based on time left
+            const timerFill = document.getElementById('timerFill');
+            if (timeLeft <= 5) {
+                timerFill.style.background = 'linear-gradient(90deg, #ff6348 0%, #ff4757 100%)';
+            } else if (timeLeft <= 10) {
+                timerFill.style.background = 'linear-gradient(90deg, #ffa502 0%, #ff6348 100%)';
+            } else {
+                timerFill.style.background = 'linear-gradient(90deg, #43e97b 0%, #38f9d7 100%)';
+            }
+        }
+
+        function selectOption(optionDiv) {
+            if (!canAnswer) return;
+            
+            canAnswer = false;
+            clearInterval(timerInterval);
+            
+            const isCorrect = optionDiv.dataset.correct === 'true';
+            const question = questionsForQuiz[currentQuestionIndex];
+            
+            // Disable all options
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.add('disabled');
+                if (opt.dataset.correct === 'true') {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            // Mark selected option
+            if (isCorrect) {
+                optionDiv.classList.add('correct');
+                correctAnswers++;
+                
+                // Calculate score with time bonus
+                const baseScore = question.tingkat === 'mudah' ? 10 : 
+                                question.tingkat === 'sedang' ? 20 : 30;
+                const timeBonus = timeLeft;
+                score += baseScore + timeBonus;
+                
+                showFeedback(true, question.penjelasan);
+            } else {
+                optionDiv.classList.add('wrong');
+                wrongAnswers++;
+                showFeedback(false, question.penjelasan);
+            }
+            
+            // Update stats
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            
+            // Next question after delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 3000);
+        }
+
+        function handleTimeout() {
+            if (!canAnswer) return;
+            
+            canAnswer = false;
+            wrongAnswers++;
+            
+            const question = questionsForQuiz[currentQuestionIndex];
+            
+            // Show correct answer
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.add('disabled');
+                if (opt.dataset.correct === 'true') {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            showFeedback(false, question.penjelasan, true);
+            
+            // Update stats
+            document.getElementById('wrongCount').textContent = wrongAnswers;
+            
+            // Next question after delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 3000);
+        }
+
+        function showFeedback(isCorrect, explanation, timeout = false) {
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+            
+            feedbackBox.className = 'feedback active ' + (isCorrect ? 'correct' : 'wrong');
+            
+            if (timeout) {
+                feedbackTitle.textContent = '⏰ Waktu Habis!';
+            } else {
+                feedbackTitle.textContent = isCorrect ? '✅ Benar!' : '❌ Salah!';
+            }
+            
+            feedbackExplanation.textContent = explanation;
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            
+            const totalQuestions = questionsForQuiz.length;
+            const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+            
+            document.getElementById('finalScore').textContent = score + ' Poin';
+            document.getElementById('finalCorrect').textContent = correctAnswers;
+            document.getElementById('finalWrong').textContent = wrongAnswers;
+            document.getElementById('finalPercentage').textContent = percentage + '%';
+            
+            // Result message based on performance
+            let message = '';
+            if (percentage >= 90) {
+                message = '🌟 Luar Biasa! Kamu Jenius! 🌟';
+            } else if (percentage >= 70) {
+                message = '😊 Bagus Sekali! Pertahankan! 😊';
+            } else if (percentage >= 50) {
+                message = '👍 Cukup Baik! Terus Belajar! 👍';
+            } else {
+                message = '💪 Jangan Menyerah! Coba Lagi! 💪';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            
+            showScreen('resultsScreen');
+        }
+
+        function restartQuiz() {
+            startQuiz(selectedLevel);
+        }
+
+        function saveResult() {
+            const result = {
+                date: new Date().toLocaleString('id-ID'),
+                score: score,
+                correct: correctAnswers,
+                wrong: wrongAnswers,
+                total: questionsForQuiz.length,
+                level: selectedLevel
+            };
+            
+            let history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+            history.unshift(result);
+            
+            // Keep only last 20 results
+            history = history.slice(0, 20);
+            
+            localStorage.setItem('quizHistory', JSON.stringify(history));
+            
+            alert('✅ Hasil berhasil disimpan!');
+        }
+
+        // ===== HISTORY FUNCTIONS =====
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+            const container = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">Belum ada riwayat kuis</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            history.forEach((result, index) => {
+                const percentage = Math.round((result.correct / result.total) * 100);
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'history-item';
+                itemDiv.innerHTML = `
+                    <div class="history-date">${result.date}</div>
+                    <div class="history-score">Skor: ${result.score} poin (${percentage}%)</div>
+                    <div style="margin-top: 10px; color: #666;">
+                        Level: ${result.level.charAt(0).toUpperCase() + result.level.slice(1)} | 
+                        Benar: ${result.correct} | Salah: ${result.wrong}
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function clearHistory() {
+            if (confirm('Apakah kamu yakin ingin menghapus semua riwayat?')) {
+                localStorage.removeItem('quizHistory');
+                loadHistory();
+                alert('✅ Riwayat berhasil dihapus!');
+            }
+        }
+
+        // ===== KEYBOARD CONTROLS =====
+        document.addEventListener('keydown', (e) => {
+            const currentScreen = document.querySelector('.screen.active');
+            
+            if (currentScreen.id === 'quizScreen' && canAnswer) {
+                const options = document.querySelectorAll('.option:not(.disabled)');
+                
+                if (e.key >= '1' && e.key <= '4') {
+                    const index = parseInt(e.key) - 1;
+                    if (options[index]) {
+                        selectOption(options[index]);
+                    }
+                }
+            }
+        });
+
+        // ===== INITIALIZATION =====
+        console.log('🎮 Kuis Pintar SD - Versi 1.0');
+        console.log('📚 Total Bank Soal: ' + bankSoal.length);
+        console.log('👨‍💻 Dibuat dengan HTML, CSS, dan JavaScript murni');
+    </script>
+</body>
+</html>
